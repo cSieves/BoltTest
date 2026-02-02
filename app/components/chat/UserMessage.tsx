@@ -14,5 +14,6 @@ export function UserMessage({ content }: UserMessageProps) {
 }
 
 function sanitizeUserMessage(content: string) {
+  console.log("This is the user message", content)
   return content.replace(modificationsRegex, '').trim();
 }

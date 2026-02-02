@@ -16,44 +16,44 @@ async function chatAction({ context, request }: ActionFunctionArgs) {
   try {
     const options: StreamingOptions = {
       toolChoice: 'none',
-      onFinish: async ({ text: content, finishReason }) => {
-        if (finishReason !== 'length') {
-          return stream.close();
-        }
+      onFinish: async () => {
+        return stream.close();
 
-        if (stream.switches >= MAX_RESPONSE_SEGMENTS) {
-          throw Error('Cannot continue message: Maximum segments reached');
-        }
-
-        const switchesLeft = MAX_RESPONSE_SEGMENTS - stream.switches;
-
-        console.log(`Reached max token limit (${MAX_TOKENS}): Continuing message (${switchesLeft} switches left)`);
-
-        messages.push({ role: 'assistant', content });
-        messages.push({ role: 'user', content: CONTINUE_PROMPT });
-
-        const result = await streamText(messages, context.cloudflare.env, options);
-
-        return stream.switchSource(result.toAIStream());
-      },
+        //   if (stream.switches >= MAX_RESPONSE_SEGMENTS) {
+        //     throw Error('Cannot continue message: Maximum segments reached');
+        //   }
+        //
+        //   const switchesLeft = MAX_RESPONSE_SEGMENTS - stream.switches;
+        //
+        //   console.log(`Reached max token limit (${MAX_TOKENS}): Continuing message (${switchesLeft} switches left)`);
+        //
+        //   messages.push({ role: 'assistant', t });
+        //   messages.push({ role: 'user', content: CONTINUE_PROMPT });
+        //
+        //   const result = await streamText(messages, context.cloudflare.env, options);
+        //
+        //   return stream.switchSource(result.textStream);
+        // },
+      }
     };
 
     const result = await streamText(messages, context.cloudflare.env, options);
+    console.log(`This is the response ${JSON.stringify(result)}`);
 
-    stream.switchSource(result.toAIStream());
+    stream.switchSource(result.textStream);
 
     return new Response(stream.readable, {
       status: 200,
       headers: {
-        contentType: 'text/plain; charset=utf-8',
-      },
+        contentType: 'text/plain; charset=utf-8'
+      }
     });
   } catch (error) {
     console.log(error);
 
     throw new Response(null, {
       status: 500,
-      statusText: 'Internal Server Error',
+      statusText: 'Internal Server Error'
     });
   }
 }
