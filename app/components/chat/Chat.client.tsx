@@ -1,5 +1,4 @@
 import { useStore } from '@nanostores/react';
-import type { Message } from 'ai';
 import { useChat } from 'ai/react';
 import { useAnimate } from 'framer-motion';
 import { memo, useEffect, useRef, useState } from 'react';
@@ -15,7 +14,7 @@ import { BaseChat } from './BaseChat';
 
 const toastAnimation = cssTransition({
   enter: 'animated fadeInRight',
-  exit: 'animated fadeOutRight',
+  exit: 'animated fadeOutRight'
 });
 
 const logger = createScopedLogger('Chat');
@@ -80,14 +79,14 @@ export const ChatImpl = memo(({ initialMessages, storeMessageHistory }: ChatProp
 
   const { messages, isLoading, input, handleInputChange, setInput, stop, append } = useChat({
     api: '/api/chat',
-    onError: (error) => {
+    onError: (error: any) => {
       logger.error('Request failed\n\n', error);
       toast.error('There was an error processing your request');
     },
     onFinish: () => {
       logger.debug('Finished streaming');
     },
-    initialMessages,
+    initialMessages
   });
 
   const TEXTAREA_MAX_HEIGHT = chatStarted ? 400 : 200;
@@ -138,7 +137,7 @@ export const ChatImpl = memo(({ initialMessages, storeMessageHistory }: ChatProp
 
     await Promise.all([
       animate('#examples', { opacity: 0, display: 'none' }, { duration: 0.1 }),
-      animate('#intro', { opacity: 0, flex: 1 }, { duration: 0.2, ease: cubicEasingFn }),
+      animate('#intro', { opacity: 0, flex: 1 }, { duration: 0.2, ease: cubicEasingFn })
     ]);
 
     chatStore.setKey('started', true);
@@ -213,14 +212,14 @@ export const ChatImpl = memo(({ initialMessages, storeMessageHistory }: ChatProp
       scrollRef={scrollRef}
       handleInputChange={handleInputChange}
       handleStop={abort}
-      messages={messages.map((message, i) => {
+      messages={messages.map((message: { role: string; }, i: string | number) => {
         if (message.role === 'user') {
           return message;
         }
 
         return {
           ...message,
-          content: parsedMessages[i] || '',
+          content: parsedMessages[i] || ''
         };
       })}
       enhancePrompt={() => {
