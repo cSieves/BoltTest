@@ -1,4 +1,4 @@
-import { streamText as _streamText } from 'ai';
+import { convertToModelMessages, type ModelMessage, streamText as _streamText, type UIMessage } from 'ai';
 import { getSystemPrompt } from './prompts';
 import { getPerplexity } from '~/lib/.server/providers/perplexity';
 
@@ -9,21 +9,17 @@ interface ToolResult<Name extends string, Args, Result> {
   result: Result;
 }
 
-interface Message {
-  role: 'user' | 'assistant';
-  content: string;
-  toolInvocations?: ToolResult<string, unknown, unknown>[];
-}
 
-export type Messages = Message[];
+export type Messages = UIMessage[];
 
 export type StreamingOptions = Omit<Parameters<typeof _streamText>[0], 'model' | "prompt">;
 
-export function streamText(messages: Messages, env: Env, options?: StreamingOptions) {
+export async function streamText(messages: Messages, env: Env, options?: StreamingOptions) {
+  const totalMessage: ModelMessage[] = await convertToModelMessages(messages);
   return _streamText({
     model: getPerplexity(env.PERPLEXITY_API_KEY),
     system: getSystemPrompt(),
-    messages: messages,
+    messages: totalMessage,
     ...options
   });
 }
