@@ -54,18 +54,18 @@ interface MessageState {
 export class StreamingMessageParser {
   #messages = new Map<string, MessageState>();
 
-  constructor(private _options: StreamingMessageParserOptions = {}) {}
+  constructor(private _options: StreamingMessageParserOptions = {}) {
+  }
 
   parse(messageId: string, input: string) {
     let state = this.#messages.get(messageId);
-
     if (!state) {
       state = {
         position: 0,
         insideAction: false,
         insideArtifact: false,
         currentAction: { content: '' },
-        actionId: 0,
+        actionId: 0
       };
 
       this.#messages.set(messageId, state);
@@ -110,7 +110,7 @@ export class StreamingMessageParser {
                */
               actionId: String(state.actionId - 1),
 
-              action: currentAction as BoltAction,
+              action: currentAction as BoltAction
             });
 
             state.insideAction = false;
@@ -136,7 +136,7 @@ export class StreamingMessageParser {
                 artifactId: currentArtifact.id,
                 messageId,
                 actionId: String(state.actionId++),
-                action: state.currentAction as BoltAction,
+                action: state.currentAction as BoltAction
               });
 
               i = actionEndIndex + 1;
@@ -190,7 +190,7 @@ export class StreamingMessageParser {
 
               const currentArtifact = {
                 id: artifactId,
-                title: artifactTitle,
+                title: artifactTitle
               } satisfies BoltArtifactData;
 
               state.currentArtifact = currentArtifact;
@@ -245,7 +245,7 @@ export class StreamingMessageParser {
 
     const actionAttributes = {
       type: actionType,
-      content: '',
+      content: ''
     };
 
     if (actionType === 'file') {
@@ -274,7 +274,7 @@ const createArtifactElement: ElementFactory = (props) => {
     'class="__boltArtifact__"',
     ...Object.entries(props).map(([key, value]) => {
       return `data-${camelToDashCase(key)}=${JSON.stringify(value)}`;
-    }),
+    })
   ];
 
   return `<div ${elementProps.join(' ')}></div>`;

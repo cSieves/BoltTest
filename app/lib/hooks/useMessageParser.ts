@@ -35,8 +35,8 @@ const messageParser = new StreamingMessageParser({
       }
 
       workbenchStore.runAction(data);
-    },
-  },
+    }
+  }
 });
 
 export function useMessageParser() {
@@ -52,11 +52,11 @@ export function useMessageParser() {
 
     for (const [index, message] of messages.entries()) {
       if (message.role === 'assistant') {
-        const newParsedContent = messageParser.parse(message.id, message.content);
+        const newParsedContent = message.content; //messageParser.parse(message.id, message.content);
 
         setParsedMessages((prevParsed) => ({
           ...prevParsed,
-          [index]: !reset ? (prevParsed[index] || '') + newParsedContent : newParsedContent,
+          [index]: !reset ? (prevParsed[index] || '') + newParsedContent : newParsedContent
         }));
       }
     }
